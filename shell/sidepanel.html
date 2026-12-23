@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>サイドバーメモ帳</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body data-bar="left">
+  <div id="app">
+    <!-- 統合アクションバー（単一バー集約） -->
+    <nav id="actionBar" aria-label="アクション">
+      <button id="bubbleToggle" class="bar-btn bubble-only" title="メニューを開く" aria-label="メニューを開く">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      </button>
+      <!-- バー自体の開閉。「＋」の上に置き、開閉しても位置が変わらない。
+           閉じるとこの丸ボタン1つだけが同じ位置に残る（バブルUIでは丸ボタンが同じ役割） -->
+      <button id="barToggle" class="bar-btn" title="バーを閉じる" aria-label="バーを閉じる" aria-expanded="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+      <button id="btnNew" class="bar-btn" title="新規メモ" aria-label="新規メモ">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+      <!-- 開くボタンは1つに集約。クリックで「ファイル／フォルダ」を選ぶ。
+           ドラッグ＆ドロップでも、ファイルなら開き、フォルダならツリー表示する -->
+      <span id="openMenuWrap">
+        <button id="btnOpen" class="bar-btn" title="開く（ファイル／フォルダ。ドロップでも開けます）" aria-label="開く" aria-haspopup="menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>
+        </button>
+        <span id="openMenu" role="menu" aria-label="開く" hidden>
+          <button id="btnOpenFile" class="bar-menu-item" role="menuitem">ファイルを開く</button>
+          <button id="btnOpenFolder" class="bar-menu-item" role="menuitem">フォルダを開く</button>
+        </span>
+      </span>
+      <button id="btnSave" class="bar-btn" title="保存 (Ctrl+S)" aria-label="保存" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+        <span id="saveDot" class="save-dot" hidden></span>
+        <span id="saveCheck" class="save-check" hidden>✓</span>
+      </button>
+      <!-- モジュール選択: アイコンは「<>」固定。クリック／ホバーで一覧が開き、
+           選ばなければデフォルトのテキストモードのまま。現在のモードは一覧内の✓で示す -->
+      <span id="modeMenuWrap">
+        <button id="modeToggle" class="bar-btn planned-btn" title="モジュール切替" aria-label="モジュール切替" aria-haspopup="menu" aria-expanded="false">&lt;&gt;</button>
+        <span id="modeMenu" role="menu" aria-label="モジュール一覧" hidden></span>
+      </span>
+      <button id="btnSettings" class="bar-btn" title="設定" aria-label="設定">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </nav>
+
+
+    <!-- 極細ファイルレール＋ディレクトリ表示（左、アクションバーの隣） -->
+    <!-- 線は引かない。バーは灰色ベース、こちらは白いままボタンだけ反応させる -->
+    <aside id="fileRail" aria-label="ファイル一覧">
+      <button id="railToggle" title="ファイル一覧を開く／閉じる" aria-label="ファイル一覧を開く／閉じる" aria-expanded="false">›</button>
+      <div id="railTicks"></div>
+    </aside>
+
+    <aside id="filePanel" hidden aria-label="ファイル一覧とフォルダツリー">
+      <div class="file-panel-head">
+        <strong>ファイル</strong>
+        <span class="file-panel-actions">
+          <button id="btnPinPanel" class="panel-btn" title="開いたままにする" aria-pressed="false">固定</button>
+          <button id="btnClosePanel" class="panel-btn" title="閉じる">×</button>
+        </span>
+      </div>
+      <div class="file-panel-section">開いているファイル</div>
+      <ul id="openList"></ul>
+      <div class="file-panel-section" id="treeSectionTitle">フォルダ</div>
+      <div id="treeRoot">
+        <p class="tree-hint">フォルダを開くと、ここにツリーが表示されます。</p>
+      </div>
+    </aside>
+
+    <main id="main">
+      <header id="header">
+        <input id="titleInput" type="text" value="New" placeholder="New"
+               aria-label="タイトル" autocomplete="off" spellcheck="false">
+        <select id="extSelect" aria-label="拡張子"></select>
+        <button id="expandToggle" title="補助機能を開く" aria-label="補助機能を開く" aria-expanded="false">∨</button>
+      </header>
+
+      <!-- 右上「∨」展開パネル（開くと「∧」）：補助機能は常時表示しない -->
+      <section id="expandPanel" hidden>
+        <button id="btnCopy" class="panel-btn">本文をコピー</button>
+        <button id="btnBack" class="panel-btn" title="直前に開いていたファイルに戻る" disabled>戻る</button>
+        <span id="stats" class="stats"></span>
+        <span id="fileInfo" class="stats"></span>
+      </section>
+
+      <div id="restoreBar" hidden>
+        <span id="restoreText">前回のファイルを開き直しますか？</span>
+        <button id="btnRestore" class="panel-btn">許可して開く</button>
+        <button id="btnRestoreDismiss" class="panel-btn" title="閉じる">×</button>
+      </div>
+
+      <div id="searchBar" hidden>
+        <input id="searchInput" type="text" placeholder="検索" aria-label="検索" autocomplete="off">
+        <span id="searchCount" class="stats"></span>
+        <button id="searchPrev" class="panel-btn" title="前へ">↑</button>
+        <button id="searchNext" class="panel-btn" title="次へ">↓</button>
+        <button id="searchClose" class="panel-btn" title="閉じる">×</button>
+        <span id="replaceRow" hidden>
+          <input id="replaceInput" type="text" placeholder="置換" aria-label="置換" autocomplete="off">
+          <button id="replaceOne" class="panel-btn">置換</button>
+          <button id="replaceAll" class="panel-btn">すべて置換</button>
+        </span>
+      </div>
+
+      <div id="modeBar" hidden></div>
+
+      <div id="editorWrap">
+        <div id="gutter" hidden aria-hidden="true"></div>
+        <div id="editorStack">
+          <pre id="codeOverlay" hidden aria-hidden="true"></pre>
+          <textarea id="editor" aria-label="本文"
+                    autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+        </div>
+      </div>
+      <div id="moduleView" hidden></div>
+    </main>
+
+    <!-- 設定パネル -->
+    <aside id="settingsPanel" hidden aria-label="設定">
+      <div class="settings-head">
+        <strong>設定</strong>
+        <button id="settingsClose" class="panel-btn" title="閉じる">×</button>
+      </div>
+      <label>アクションバーの位置
+        <select id="setBarPosition">
+          <option value="left">左</option>
+          <option value="right">右</option>
+          <option value="top">上</option>
+          <option value="bottom">下</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" id="setBubble"> バブルUI（丸ボタンから展開）</label>
+      <label class="check"><input type="checkbox" id="setRetainPanel"> 「∨」パネルの開閉状態を次回も保持する</label>
+      <label class="check"><input type="checkbox" id="setAutosaveDraft"> 下書きを自動退避する（本体ファイルは書き換えません）</label>
+      <label>自動履歴保存のトリガー
+        <select id="setHistoryTrigger">
+          <option value="enter10">Enter 10回ごと</option>
+          <option value="inactive5m">非アクティブで5分経過</option>
+          <option value="both">両方</option>
+          <option value="off">しない</option>
+        </select>
+      </label>
+      <label>Tabキーの動作
+        <select id="setTabBehavior">
+          <option value="focus">UI要素間の移動</option>
+          <option value="indent">インデント挿入</option>
+        </select>
+      </label>
+      <label>アクセントカラー
+        <select id="setAccentMode">
+          <option value="mono">白黒（モノクロ）</option>
+          <option value="browser">ブラウザの色に合わせる</option>
+          <option value="custom">自分で選ぶ</option>
+        </select>
+      </label>
+      <label id="accentColorRow" hidden>色
+        <input type="color" id="setAccentColor" value="#444444">
+      </label>
+      <label>Tabの幅（半角スペース換算）
+        <select id="setTabWidth">
+          <option value="2">2</option>
+          <option value="4">4</option>
+          <option value="8">8</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" id="setVimMode"> コーディングモードでVim風キー操作を使う（最小限）</label>
+      <label class="check"><input type="checkbox" id="setRestoreSession"> 前回開いていたファイル／フォルダを復元する</label>
+      <p class="settings-note">
+        起動ショートカット: Alt+M（chrome://extensions/shortcuts で変更可能）<br>
+        保存: Ctrl+S ／ 検索: Ctrl+F ／ 元に戻す: Ctrl+Z
+      </p>
+    </aside>
+  </div>
+
+  <!-- ファイル／フォルダのドラッグ＆ドロップ中だけ出す表示 -->
+  <div id="dropOverlay" hidden aria-hidden="true">
+    <span>ファイルは開く／フォルダはツリー表示</span>
+  </div>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+  <input id="fileInput" type="file" accept="text/*,.md,.csv,.tsv,.json,.js,.ts,.py,.log,.yaml,.yml,.html,.template" multiple hidden>
+  <script type="module" src="sidepanel.js"></script>
+</body>
+</html>
